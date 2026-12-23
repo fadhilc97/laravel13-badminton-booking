@@ -1,5 +1,7 @@
 # Perancangan Database
 
+Default: biarkan kolom id (auto increment) dan timestamps (created at dan updated at) dibuat secara default
+
 - Tabel: bookings
     - responsible_name: string
     - responsible_contact: string
