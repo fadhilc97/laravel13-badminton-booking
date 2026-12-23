@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
-            $table->string('responsible_name');
-            $table->string('responsible_contact');
+            $table->string('customer_name');
+            $table->string('customer_contact');
             $table->unsignedInteger('total_amount');
             $table->enum('payment_status', ['unpaid', 'dp', 'paid'])->default('unpaid');
             $table->timestamps();
