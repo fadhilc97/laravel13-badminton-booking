@@ -123,4 +123,9 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'operational' => [
+        'starts_at' => env('OPERATIONAL_STARTS_AT', '08:00'),
+        'ends_at' => env('OPERATIONAL_ENDS_AT', '22:00'),
+    ],
+
 ];
