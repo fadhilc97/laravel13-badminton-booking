@@ -219,7 +219,7 @@ class BookingForm
                 'customer_name' => $data['customer_name'] ?? null,
                 'customer_contact' => $data['customer_contact'] ?? null,
                 'total_amount' => array_sum(array_column($items, 'subtotal')),
-                'status' => $paymentStatus === 'paid' ? 'paid' : 'pending',
+                'status' => $paymentStatus === 'paid' ? 'completed' : 'pending',
                 'payment_status' => $paymentStatus,
             ],
             'items' => $items,

@@ -28,14 +28,12 @@ class BookingsTable
                     ->badge()
                     ->formatStateUsing(static fn (string $state): string => match ($state) {
                         'pending' => 'Menunggu',
-                        'paid' => 'Lunas',
                         'completed' => 'Selesai',
                         'cancelled' => 'Dibatalkan',
                         default => $state,
                     })
                     ->color(static fn (string $state): string => match ($state) {
                         'pending' => 'gray',
-                        'paid' => 'success',
                         'completed' => 'info',
                         'cancelled' => 'danger',
                         default => 'gray',
