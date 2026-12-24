@@ -57,10 +57,10 @@
             @else
                 <div style="overflow-x: auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;">
                     <div
-                        style="min-width: {{ $gridMinWidth }}px; display: grid; grid-template-columns: 72px repeat({{ $columnCount }}, minmax(0, 1fr)); grid-template-rows: 48px repeat(24, 44px);"
+                        style="{{ $gridWidth ? 'width: '.$gridWidth.'; ' : '' }}min-width: {{ $gridMinWidth }}px; display: grid; grid-template-columns: 72px repeat({{ $columnCount }}, minmax(0, 1fr)); grid-template-rows: 48px repeat(24, 44px);"
                     >
                         <div
-                            style="grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #f3f4f6; border-bottom: 2px solid #d1d5db;"
+                            style="grid-column: 1; grid-row: 1; position: sticky; left: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #f3f4f6; border-bottom: 2px solid #d1d5db; border-right: 1px solid #d1d5db;"
                         >
                             Jam
                         </div>
@@ -75,7 +75,7 @@
 
                         @foreach ($hours as $hour)
                             <div
-                                style="grid-column: 1; grid-row: {{ $hour + 2 }}; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #374151; border-bottom: 1px solid #e5e7eb;"
+                                style="grid-column: 1; grid-row: {{ $hour + 2 }}; position: sticky; left: 0; z-index: 1; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #374151; background: #ffffff; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #d1d5db;"
                             >
                                 {{ str_pad((string) $hour, 2, '0', STR_PAD_LEFT) }}.00
                             </div>

@@ -51,7 +51,10 @@ class Schedule extends Page
         $endsAt = $this->resolveHour(config('app.operational.ends_at'), 22);
 
         $columnCount = max($courts->count(), 1);
-        $gridMinWidth = max(640, 72 + ($columnCount * 120));
+        $gridMinWidth = max(640, 72 + ($columnCount * 142));
+        $gridWidth = $columnCount > 4
+            ? 'calc('.($columnCount * 25).'% - '.(($columnCount - 4) * 18).'px)'
+            : null;
 
         return [
             'courts' => $courts,
@@ -65,6 +68,7 @@ class Schedule extends Page
             'endsAt' => $endsAt,
             'columnCount' => $columnCount,
             'gridMinWidth' => $gridMinWidth,
+            'gridWidth' => $gridWidth,
             'orderCount' => 0,
             'unpaidCount' => 0,
             'scheduleUrl' => static::getUrl(),
