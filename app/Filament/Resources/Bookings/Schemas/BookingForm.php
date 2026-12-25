@@ -106,6 +106,7 @@ class BookingForm
                                         CheckboxList::make('court_ids')
                                             ->label('Lapangan')
                                             ->hiddenLabel()
+                                            ->view('filament.resources.bookings.components.court-checkbox-list')
                                             ->options(static fn (Get $get, ?Booking $record): array => self::courtOptions($get, $record))
                                             ->disableOptionWhen(static fn (string $value, Get $get, ?Booking $record): bool => in_array((int) $value, self::unavailableCourtIds($get, $record), true))
                                             ->in(static fn (): array => Court::query()
@@ -352,10 +353,8 @@ class BookingForm
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->mapWithKeys(static function (Court $court) use ($unavailable): array {
-                $status = in_array($court->getKey(), $unavailable, true) ? 'Terisi' : 'Tersedia';
-
-                return [(string) $court->getKey() => "{$court->name} — {$status}"];
+            ->mapWithKeys(static function (Court $court): array {
+                return [(string) $court->getKey() => $court->name];
             })
             ->all();
     }
