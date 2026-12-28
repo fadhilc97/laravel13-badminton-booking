@@ -9,7 +9,7 @@
                     </div>
                 </div>
 
-                <x-filament::button type="button">
+                <x-filament::button tag="a" href="{{ $createBookingUrl }}">
                     Buat Pesanan
                 </x-filament::button>
             </div>
@@ -81,6 +81,8 @@
                             </div>
 
                             @foreach ($courts as $court)
+                                @continue(isset($taken[$court->getKey()][$hour]))
+
                                 @php
                                     $isClosed = $hour < $startsAt || $hour >= $endsAt;
                                 @endphp
@@ -91,6 +93,19 @@
                                     aria-disabled="{{ $isClosed ? 'true' : 'false' }}"
                                 ></div>
                             @endforeach
+                        @endforeach
+
+                        @foreach ($booked as $booking)
+                            <a
+                                href="{{ $booking['url'] }}"
+                                style="grid-column: {{ $booking['col'] }}; grid-row: {{ $booking['row'] }}; margin: 2px 4px; padding: 3px 10px 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; min-width: 0; overflow: hidden; text-align: left; border-radius: 8px; border: 1px solid {{ $booking['edge'] }}; background: {{ $booking['bg'] }}; color: {{ $booking['fg'] }}; font: inherit; font-size: 12px; line-height: 17px; text-decoration: none;"
+                            >
+                                <div style="font-weight: 700; font-size: 13px; white-space: nowrap;">{{ $booking['name'] }}</div>
+                                <div style="white-space: nowrap;">{{ $booking['time'] }} · {{ $booking['status'] }}</div>
+                                @if ($booking['long'])
+                                    <div>{{ $booking['phone'] }}</div>
+                                @endif
+                            </a>
                         @endforeach
                     </div>
                 </div>

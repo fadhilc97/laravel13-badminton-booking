@@ -2,11 +2,15 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\Bookings\BookingResource;
+use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\Court;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -45,7 +49,69 @@ class Schedule extends Page
     protected function getViewData(): array
     {
         $date = Carbon::createFromFormat('!Y-m-d', $this->selectedDate) ?: Carbon::today();
+        $dayStart = $date->copy()->startOfDay();
+        $dayEnd = $date->copy()->addDay()->startOfDay();
         $courts = Court::query()->where('is_active', true)->orderBy('name')->get();
+        $courtColumns = $courts->values()->mapWithKeys(
+            static fn (Court $court, int $index): array => [$court->getKey() => $index + 2],
+        );
+
+        $items = BookingItem::query()
+            ->with('booking')
+            ->where('starts_at', '<', $dayEnd)
+            ->where('ends_at', '>', $dayStart)
+            ->whereIn('court_id', $courts->pluck('id'))
+            ->whereHas('booking', static fn (Builder $query) => $query->where('status', '!=', 'cancelled'))
+            ->orderBy('starts_at')
+            ->orderBy('id')
+            ->get();
+
+        $booked = [];
+        $taken = [];
+        $bookings = collect();
+
+        foreach ($items as $item) {
+            $booking = $item->booking;
+            $column = $courtColumns->get($item->court_id);
+
+            if (! $booking instanceof Booking || ! is_int($column)) {
+                continue;
+            }
+
+            $itemStart = $item->starts_at->lessThan($dayStart) ? $dayStart->copy() : $item->starts_at->copy();
+            $itemEnd = $item->ends_at->greaterThan($dayEnd) ? $dayEnd->copy() : $item->ends_at->copy();
+            $startMinutes = (int) $dayStart->diffInMinutes($itemStart);
+            $durationMinutes = (int) $itemStart->diffInMinutes($itemEnd);
+            $startHour = intdiv($startMinutes, 60);
+            $span = max(1, (int) ceil((($startMinutes % 60) + $durationMinutes) / 60));
+
+            if ($startHour > 23 || $durationMinutes <= 0) {
+                continue;
+            }
+
+            $span = min($span, 24 - $startHour);
+            $isPaid = $booking->payment_status === 'paid';
+
+            for ($hour = $startHour; $hour < $startHour + $span; $hour++) {
+                $taken[$item->court_id][$hour] = true;
+            }
+
+            $booked[] = [
+                'col' => $column,
+                'row' => ($startHour + 2).($span > 1 ? ' / span '.$span : ''),
+                'name' => $booking->customer_name,
+                'time' => $item->starts_at->format('H.i').'-'.$item->ends_at->format('H.i'),
+                'status' => $isPaid ? 'Sudah Bayar' : 'Belum Bayar',
+                'phone' => $booking->customer_contact,
+                'long' => $durationMinutes > 60,
+                'url' => BookingResource::getUrl($booking->status === 'pending' ? 'edit' : 'view', ['record' => $booking]),
+                'bg' => $isPaid ? '#1d4ed8' : '#fed7aa',
+                'fg' => $isPaid ? '#ffffff' : '#7c2d12',
+                'edge' => $isPaid ? '#1d4ed8' : '#c2410c',
+            ];
+
+            $bookings->put($booking->getKey(), $booking);
+        }
 
         $startsAt = $this->resolveHour(config('app.operational.starts_at'), 8);
         $endsAt = $this->resolveHour(config('app.operational.ends_at'), 22);
@@ -58,6 +124,8 @@ class Schedule extends Page
 
         return [
             'courts' => $courts,
+            'booked' => $booked,
+            'taken' => $taken,
             'isoDate' => $date->toDateString(),
             'dayName' => $date->locale('id')->isoFormat('dddd, D MMMM YYYY'),
             'prevDate' => $date->copy()->subDay()->toDateString(),
@@ -69,9 +137,10 @@ class Schedule extends Page
             'columnCount' => $columnCount,
             'gridMinWidth' => $gridMinWidth,
             'gridWidth' => $gridWidth,
-            'orderCount' => 0,
-            'unpaidCount' => 0,
+            'orderCount' => $bookings->count(),
+            'unpaidCount' => $bookings->where('payment_status', '!=', 'paid')->count(),
             'scheduleUrl' => static::getUrl(),
+            'createBookingUrl' => BookingResource::getUrl('create'),
         ];
     }
 
