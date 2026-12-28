@@ -10,7 +10,6 @@ use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -71,19 +70,41 @@ class BookingForm
                                                     ->afterStateUpdated(static function (Get $get, Set $set, ?Booking $record): void {
                                                         self::removeUnavailableCourts($get, $set, $record);
                                                     }),
-                                                TimePicker::make('start_time')
+                                                TextInput::make('start_time')
                                                     ->label('Jam mulai')
-                                                    ->seconds(false)
+                                                    ->placeholder('Misal, 18:00')
+                                                    ->mask('99:99')
+                                                    ->inputMode('numeric')
+                                                    ->autocomplete(false)
+                                                    ->maxLength(5)
+                                                    ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')
+                                                    ->validationMessages([
+                                                        'regex' => 'Format jam harus HH:MM (24 jam), misal 18:00.',
+                                                    ])
                                                     ->required()
-                                                    ->live()
-                                                    ->afterStateUpdated(static function (Get $get, Set $set, ?Booking $record): void {
+                                                    ->live(onBlur: true)
+                                                    ->afterStateUpdated(static function (Get $get, Set $set, ?Booking $record, mixed $state): void {
+                                                        $defaultEndTime = self::defaultEndTime($state);
+
+                                                        if ($defaultEndTime) {
+                                                            $set('end_time', $defaultEndTime);
+                                                        }
+
                                                         self::removeUnavailableCourts($get, $set, $record);
                                                     }),
-                                                TimePicker::make('end_time')
+                                                TextInput::make('end_time')
                                                     ->label('Jam selesai')
-                                                    ->seconds(false)
+                                                    ->placeholder('Misal, 18:00')
+                                                    ->mask('99:99')
+                                                    ->inputMode('numeric')
+                                                    ->autocomplete(false)
+                                                    ->maxLength(5)
+                                                    ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')
+                                                    ->validationMessages([
+                                                        'regex' => 'Format jam harus HH:MM (24 jam), misal 18:00.',
+                                                    ])
                                                     ->required()
-                                                    ->live()
+                                                    ->live(onBlur: true)
                                                     ->afterStateUpdated(static function (Get $get, Set $set, ?Booking $record): void {
                                                         self::removeUnavailableCourts($get, $set, $record);
                                                     })
@@ -212,6 +233,7 @@ class BookingForm
 
     public static function prepareBookingData(array $data): array
     {
+        $schedule = self::scheduleFromData($data);
         $items = self::buildBookingItems($data);
         $paymentStatus = filled($data['payment_status'] ?? null) ? (string) $data['payment_status'] : 'unpaid';
 
@@ -219,6 +241,8 @@ class BookingForm
             'booking' => [
                 'customer_name' => $data['customer_name'] ?? null,
                 'customer_contact' => $data['customer_contact'] ?? null,
+                'starts_at' => $schedule[0] ?? null,
+                'ends_at' => $schedule[1] ?? null,
                 'total_amount' => array_sum(array_column($items, 'subtotal')),
                 'status' => $paymentStatus === 'paid' ? 'completed' : 'pending',
                 'payment_status' => $paymentStatus,
@@ -408,6 +432,21 @@ class BookingForm
         }
 
         return [$startsAt, $endsAt];
+    }
+
+    private static function defaultEndTime(mixed $value): ?string
+    {
+        $startTime = self::normalizeTime($value);
+
+        if (! $startTime) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('!H:i', $startTime)->addHour()->format('H:i');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private static function normalizeTime(mixed $value): ?string

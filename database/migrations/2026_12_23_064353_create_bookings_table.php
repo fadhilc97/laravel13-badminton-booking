@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('customer_name');
             $table->string('customer_contact');
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at');
             $table->unsignedInteger('total_amount');
             $table->enum('status', ['pending', 'completed', 'cancelled'])->default('pending');
             $table->enum('payment_status', ['unpaid', 'dp', 'paid'])->default('unpaid');

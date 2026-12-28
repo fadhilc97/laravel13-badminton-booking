@@ -24,10 +24,15 @@ class EditBooking extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $items = $this->getRecord()->items()->orderBy('starts_at')->orderBy('id')->get();
+        $record = $this->getRecord();
+        $items = $record->items()->orderBy('starts_at')->orderBy('id')->get();
         $firstItem = $items->first();
 
-        if ($firstItem) {
+        if ($record->starts_at && $record->ends_at) {
+            $data['schedule_date'] = $record->starts_at->format('Y-m-d');
+            $data['start_time'] = $record->starts_at->format('H:i');
+            $data['end_time'] = $record->ends_at->format('H:i');
+        } elseif ($firstItem) {
             $data['schedule_date'] = $firstItem->starts_at->format('Y-m-d');
             $data['start_time'] = $firstItem->starts_at->format('H:i');
             $data['end_time'] = $firstItem->ends_at->format('H:i');
