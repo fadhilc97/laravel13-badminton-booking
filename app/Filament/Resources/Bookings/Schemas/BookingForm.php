@@ -77,9 +77,9 @@ class BookingForm
                                                     ->inputMode('numeric')
                                                     ->autocomplete(false)
                                                     ->maxLength(5)
-                                                    ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')
+                                                    ->regex('/^([01]\d|2[0-3]):00$/')
                                                     ->validationMessages([
-                                                        'regex' => 'Format jam harus HH:MM (24 jam), misal 18:00.',
+                                                        'regex' => 'Format jam harus HH:00 (24 jam), misal 18:00.',
                                                     ])
                                                     ->required()
                                                     ->live(onBlur: true)
@@ -91,7 +91,20 @@ class BookingForm
                                                         }
 
                                                         self::removeUnavailableCourts($get, $set, $record);
-                                                    }),
+                                                    })
+                                                    ->rules([
+                                                        static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                                            if (blank($value) || blank($get('schedule_date'))) {
+                                                                return;
+                                                            }
+
+                                                            $startsAt = self::dateTimeFrom($get('schedule_date'), $value);
+
+                                                            if ($startsAt && $startsAt->lessThan(now())) {
+                                                                $fail('Jam mulai tidak boleh sebelum waktu sekarang.');
+                                                            }
+                                                        },
+                                                    ]),
                                                 TextInput::make('end_time')
                                                     ->label('Jam selesai')
                                                     ->placeholder('Misal, 18:00')
@@ -99,9 +112,9 @@ class BookingForm
                                                     ->inputMode('numeric')
                                                     ->autocomplete(false)
                                                     ->maxLength(5)
-                                                    ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')
+                                                    ->regex('/^([01]\d|2[0-3]):00$/')
                                                     ->validationMessages([
-                                                        'regex' => 'Format jam harus HH:MM (24 jam), misal 18:00.',
+                                                        'regex' => 'Format jam harus HH:00 (24 jam), misal 18:00.',
                                                     ])
                                                     ->required()
                                                     ->live(onBlur: true)
@@ -174,7 +187,10 @@ class BookingForm
                                         TextEntry::make('name')
                                             ->hiddenLabel()
                                             ->weight(FontWeight::SemiBold)
-                                            ->columnSpan(2),
+                                            ->columnSpan([
+                                                'default' => 1,
+                                                'lg' => 2,
+                                            ]),
                                         TextEntry::make('subtotal')
                                             ->hiddenLabel()
                                             ->money('IDR', locale: 'id', decimalPlaces: 0)
@@ -184,9 +200,15 @@ class BookingForm
                                         TextEntry::make('calculation')
                                             ->hiddenLabel()
                                             ->color('gray')
-                                            ->columnSpan(3),
+                                            ->columnSpan([
+                                                'default' => 2,
+                                                'lg' => 3,
+                                            ]),
                                     ])
-                                    ->columns(3)
+                                    ->columns([
+                                        'default' => 2,
+                                        'lg' => 3,
+                                    ])
                                     ->contained(false),
                                 TextEntry::make('summary_empty')
                                     ->hiddenLabel()
@@ -411,27 +433,32 @@ class BookingForm
 
     private static function scheduleFromData(array $data): ?array
     {
-        $dateValue = $data['schedule_date'] ?? null;
-        $date = $dateValue instanceof \DateTimeInterface ? $dateValue->format('Y-m-d') : (string) $dateValue;
-        $startTime = self::normalizeTime($data['start_time'] ?? null);
-        $endTime = self::normalizeTime($data['end_time'] ?? null);
-
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1 || ! $startTime || ! $endTime) {
-            return null;
-        }
-
-        try {
-            $startsAt = Carbon::createFromFormat('!Y-m-d H:i', "{$date} {$startTime}");
-            $endsAt = Carbon::createFromFormat('!Y-m-d H:i', "{$date} {$endTime}");
-        } catch (\Throwable) {
-            return null;
-        }
+        $startsAt = self::dateTimeFrom($data['schedule_date'] ?? null, $data['start_time'] ?? null);
+        $endsAt = self::dateTimeFrom($data['schedule_date'] ?? null, $data['end_time'] ?? null);
 
         if (! $startsAt || ! $endsAt || $endsAt->lessThanOrEqualTo($startsAt)) {
             return null;
         }
 
         return [$startsAt, $endsAt];
+    }
+
+    private static function dateTimeFrom(mixed $dateValue, mixed $timeValue): ?Carbon
+    {
+        $date = $dateValue instanceof \DateTimeInterface ? $dateValue->format('Y-m-d') : (string) $dateValue;
+        $time = self::normalizeTime($timeValue);
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1 || ! $time) {
+            return null;
+        }
+
+        try {
+            $dateTime = Carbon::createFromFormat('!Y-m-d H:i', "{$date} {$time}");
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $dateTime ?: null;
     }
 
     private static function defaultEndTime(mixed $value): ?string

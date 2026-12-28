@@ -80,7 +80,10 @@ class BookingInfolist
                                         TextEntry::make('name')
                                             ->hiddenLabel()
                                             ->weight(FontWeight::SemiBold)
-                                            ->columnSpan(2),
+                                            ->columnSpan([
+                                                'default' => 1,
+                                                'lg' => 2,
+                                            ]),
                                         TextEntry::make('subtotal')
                                             ->hiddenLabel()
                                             ->money('IDR', locale: 'id', decimalPlaces: 0)
@@ -90,9 +93,15 @@ class BookingInfolist
                                         TextEntry::make('calculation')
                                             ->hiddenLabel()
                                             ->color('gray')
-                                            ->columnSpan(3),
+                                            ->columnSpan([
+                                                'default' => 2,
+                                                'lg' => 3,
+                                            ]),
                                     ])
-                                    ->columns(3)
+                                    ->columns([
+                                        'default' => 2,
+                                        'lg' => 3,
+                                    ])
                                     ->contained(false),
                                 TextEntry::make('summary_empty')
                                     ->hiddenLabel()
