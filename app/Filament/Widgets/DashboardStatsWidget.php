@@ -8,6 +8,7 @@ use App\Models\Payment;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Livewire\Attributes\On;
 
 class DashboardStatsWidget extends Widget
 {
@@ -18,6 +19,9 @@ class DashboardStatsWidget extends Widget
     protected static ?int $sort = -10;
 
     protected static ?bool $isLazyLoaded = false;
+
+    #[On('booking-updated')]
+    public function refreshStats(): void {}
 
     /**
      * @return array<string, mixed>

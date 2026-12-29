@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Bookings\BookingResource;
 use App\Filament\Widgets\DashboardStatsWidget;
 use App\Models\Booking;
 use App\Models\BookingItem;
@@ -68,7 +69,9 @@ class DashboardStatsWidgetTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan hari ini')
             ->assertSee('Belum bayar')
-            ->assertSee('Total pendapatan hari ini');
+            ->assertSee('Total pendapatan hari ini')
+            ->assertSee('Buat Pesanan')
+            ->assertSee(BookingResource::getUrl('create'), false);
     }
 
     private function createBooking(
