@@ -142,3 +142,29 @@ Pesanan akan muncul di daftar dengan status **Menunggu**.
 - **Ingin melihat rincian pesanan yang sudah lunas**: buka menu **Pesanan**, lalu tekan **Lihat**.
 - **Pesanan yang sudah tersimpan tidak dapat dihapus** dari daftar. Karena itu, periksa kembali nama, nomor telepon, tanggal, jam, lapangan, dan status pembayaran sebelum menekan **Simpan pesanan**.
 - **Pesanan yang sudah Lunas tidak dapat diubah lagi**. Jika ada kekeliruan pada pesanan yang sudah Lunas, catat perubahannya dan hubungi pengelola aplikasi.
+
+## Pertanyaan yang sering diajukan
+
+### Saya salah menulis nama atau nomor telepon. Apakah pesanannya harus dibuat ulang?
+
+Tidak perlu khawatir dan tidak perlu membuat pesanan baru. Selama status pesanan masih **Menunggu** (belum dibayar), buka menu **Pesanan**, tekan **Ubah**, perbaiki isiannya, lalu tekan **Simpan pesanan**.
+
+Jika status pesanan sudah **Selesai** (Lunas), pesanan tidak bisa diubah lagi. Catat perbaikannya dan hubungi pengelola aplikasi agar dibantu.
+
+### Pelanggan belum membayar sekarang. Apakah pesanannya tetap bisa disimpan?
+
+Bisa. Pilih **Belum dibayar** saat membuat pesanan. Pesanan akan tersimpan dengan status **Menunggu**, dan jadwal lapangan tetap tercatat sehingga tidak bentrok dengan pesanan lain.
+
+Setelah pelanggan membayar, buka menu **Pesanan**, tekan **Ubah** pada pesanan tersebut, pilih **Lunas**, lalu tekan **Simpan pesanan**.
+
+### Pelanggan memesan dua lapangan untuk jam yang berbeda. Apakah bisa dimasukkan ke satu pesanan?
+
+Jika waktunya sama, cukup buat satu pesanan dan centang kedua lapangan.
+
+Jika jamnya berbeda, buat satu pesanan untuk setiap jam. Satu pesanan hanya memuat satu tanggal dan satu rentang jam. Tidak perlu khawatir, semua pesanan tetap tercatat rapi di daftar **Pesanan**.
+
+### Mengapa lapangan yang diinginkan tertulis Terisi dan tidak bisa dicentang?
+
+Artinya lapangan tersebut sudah dipesan pada tanggal dan jam yang Anda pilih. Ini membantu mencegah dua pelanggan memakai lapangan yang sama pada waktu yang sama.
+
+Anda bisa memilih lapangan lain yang berstatus **Tersedia** atau menawarkan jam lain. Untuk memastikan, buka halaman **Jadwal** pada tanggal tersebut.
